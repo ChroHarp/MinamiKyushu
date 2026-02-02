@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>九州全家幸福之旅 2026</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #333;
+            --kumamon: #000;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4ca1af);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 { margin: 0; font-size: 1.5rem; }
+        header p { margin: 5px 0 0; font-size: 0.9rem; opacity: 0.9; }
+
+        /* Navigation */
+        .nav-scroller {
+            background: white;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-btn {
+            display: inline-block;
+            padding: 8px 16px;
+            margin-right: 10px;
+            border-radius: 20px;
+            background: #eee;
+            border: none;
+            color: #555;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            background: var(--accent);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* Content */
+        .container {
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+            padding-bottom: 80px;
+        }
+
+        .day-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .day-content.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+
+        .card.transport { border-left-color: #3498db; background: #fdfdfd; }
+        .card.hotel { border-left-color: #9b59b6; }
+        .card.food { border-left-color: #f1c40f; }
+
+        .time {
+            font-weight: bold;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .activity-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .activity-title i { margin-right: 8px; color: var(--primary); }
+
+        .details { font-size: 0.95rem; color: #666; margin-bottom: 8px; }
+        
+        .price-tag {
+            display: inline-block;
+            background: #e8f6f3;
+            color: #1abc9c;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .map-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #3498db;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .map-link:hover { text-decoration: underline; }
+
+        /* Floating Summary */
+        .summary-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 200;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 300;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 85%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1><i class="fas fa-plane-departure"></i> 九州全家旅行</h1>
+    <p>2026.02.04 - 02.10 (7天6夜)</p>
+</header>
+
+<div class="nav-scroller">
+    <button class="nav-btn active" onclick="openDay('day1')">2/4 抵達</button>
+    <button class="nav-btn" onclick="openDay('day2')">2/5 移動</button>
+    <button class="nav-btn" onclick="openDay('day3')">2/6 櫻島</button>
+    <button class="nav-btn" onclick="openDay('day4')">2/7 霧島</button>
+    <button class="nav-btn" onclick="openDay('day5')">2/8 回熊本</button>
+    <button class="nav-btn" onclick="openDay('day6')">2/9 一日遊</button>
+    <button class="nav-btn" onclick="openDay('day7')">2/10 返家</button>
+</div>
+
+<div class="container">
+
+    <div id="day1" class="day-content active">
+        <div class="card transport">
+            <span class="time">07:30 - 10:35</span>
+            <div class="activity-title"><i class="fas fa-plane"></i> 星宇航空 JX846</div>
+            <div class="details">台北 TPE ➔ 熊本 KMJ</div>
+        </div>
+        
+        <div class="card transport">
+            <span class="time">11:00 - 12:00</span>
+            <div class="activity-title"><i class="fas fa-bus"></i> 機場利木津巴士</div>
+            <div class="details">前往熊本車站 (刷 IC 卡)</div>
+            <div class="price-tag">¥1,200/人</div>
+        </div>
+
+        <div class="card hotel">
+            <span class="time">12:00 (寄放行李)</span>
+            <div class="activity-title"><i class="fas fa-bed"></i> One Station Hotel Kumamoto</div>
+            <div class="details">位於熊本車站西口，交通超方便。</div>
+            <a href="https://maps.app.goo.gl/KumamotoStation" target="_blank" class="map-link"><i class="fas fa-map-marker-alt"></i> 開啟地圖</a>
+        </div>
+
+        <div class="card">
+            <span class="time">13:30 - 16:30</span>
+            <div class="activity-title"><i class="fas fa-camera"></i> 熊本城 & 城彩苑</div>
+            <div class="details">搭乘路面電車前往。參觀地震復興的熊本城，在城彩苑吃海膽可樂餅。</div>
+            <div class="price-tag">電車 ¥180/趟</div>
+        </div>
+
+        <div class="card food">
+            <span class="time">18:00</span>
+            <div class="activity-title"><i class="fas fa-utensils"></i> 晚餐：勝烈亭豬排</div>
+            <div class="details">米其林推薦，熊本必吃炸豬排。</div>
+        </div>
+    </div>
+
+    <div id="day2" class="day-content">
+        <div class="card transport">
+            <span class="time">10:00 - 10:50</span>
+            <div class="activity-title"><i class="fas fa-subway"></i> 新幹線：前往鹿兒島</div>
+            <div class="details">熊本站 ➔ 鹿兒島中央站 (瑞穗號/櫻花號)</div>
+            <div class="price-tag">¥5,600 (網購早鳥)</div>
+        </div>
+
+        <div class="card hotel">
+            <span class="time">11:30 (寄行李)</span>
+            <div class="activity-title"><i class="fas fa-bed"></i> Arbor House Vacation Stay</div>
+            <div class="details">鹿兒島縣 Nishida 2-22-3</div>
+             <a href="https://goo.gl/maps/placeholder" target="_blank" class="map-link"><i class="fas fa-map-marker-alt"></i> 開啟地圖</a>
+        </div>
+
+        <div class="card">
+            <span class="time">13:00 - 16:00</span>
+            <div class="activity-title"><i class="fas fa-mountain"></i> 仙巖園 & 星巴克</div>
+            <div class="details">眺望櫻島火山的日式庭園，非常壯觀。旁邊有改建自洋館的星巴克。</div>
+            <div class="price-tag">門票 ¥1,000</div>
+        </div>
+
+        <div class="card food">
+            <span class="time">17:00</span>
+            <div class="activity-title"><i class="fas fa-ice-cream"></i> 天文館通 白熊冰</div>
+            <div class="details">鹿兒島名物「白熊冰」創始店。</div>
+        </div>
+    </div>
+
+    <div id="day3" class="day-content">
+        <div class="card">
+            <span class="time">08:50 - 14:20</span>
+            <div class="activity-title"><i class="fas fa-flag"></i> 櫻島在地旅行團</div>
+            <div class="details">集合：櫻島渡輪碼頭2樓<br>行程：湯之平展望所、溶岩海濱公園等。</div>
+        </div>
+
+        <div class="card">
+            <span class="time">15:00 - 17:00</span>
+            <div class="activity-title"><i class="fas fa-fish"></i> 鹿兒島水族館 / 逛街</div>
+            <div class="details">行程結束後，可逛逛碼頭旁的商場或水族館。</div>
+        </div>
+
+        <div class="card food">
+            <span class="time">18:00</span>
+            <div class="activity-title"><i class="fas fa-utensils"></i> 晚餐：黑豚涮涮鍋</div>
+            <div class="details">推薦車站附近的「壽庵」或「川久」。</div>
+        </div>
+    </div>
+
+    <div id="day4" class="day-content">
+        <div class="card transport">
+            <span class="time">09:30 - 10:20</span>
+            <div class="activity-title"><i class="fas fa-train"></i> JR特急：往霧島神宮</div>
+            <div class="details">鹿兒島中央 ➔ 霧島神宮站</div>
+            <div class="price-tag">¥2,500</div>
+        </div>
+
+        <div class="card">
+            <span class="time">10:40 - 13:00</span>
+            <div class="activity-title"><i class="fas fa-torii-gate"></i> 霧島神宮</div>
+            <div class="details">南九州最大神宮，坂本龍馬蜜月之地。需轉乘巴士上山。</div>
+            <div class="price-tag">巴士來回 ¥600</div>
+        </div>
+
+        <div class="card transport">
+            <span class="time">14:00 - 14:30</span>
+            <div class="activity-title"><i class="fas fa-train"></i> 移動：前往隼人站</div>
+            <div class="details">霧島神宮站 ➔ 隼人站 (Hayato)<br><b>注意：飯店在隼人，不要去錯站！</b></div>
+            <div class="price-tag">¥280</div>
+        </div>
+
+        <div class="card hotel">
+            <span class="time">15:00 Check-in</span>
+            <div class="activity-title"><i class="fas fa-hot-tub"></i> Yumotoan Kiyohime 清姫温泉</div>
+            <div class="details">全客室附露天風呂，享受溫泉美食。</div>
+            <div class="price-tag">計程車前往約 ¥2,000</div>
+        </div>
+    </div>
+
+    <div id="day5" class="day-content">
+        <div class="card">
+            <span class="time">10:30 - 11:30</span>
+            <div class="activity-title"><i class="fas fa-landmark"></i> 嘉例川車站 (選去)</div>
+            <div class="details">九州最古老木造車站，買「百年の旅物語」便當。</div>
+             <div class="price-tag">計程車前往</div>
+        </div>
+
+        <div class="card transport">
+            <span class="time">12:00 - 13:30</span>
+            <div class="activity-title"><i class="fas fa-subway"></i> 返回熊本</div>
+            <div class="details">隼人 ➔ 鹿兒島中央 (轉乘) ➔ 熊本</div>
+            <div class="price-tag">總計約 ¥6,300</div>
+        </div>
+
+        <div class="card hotel">
+            <span class="time">14:00</span>
+            <div class="activity-title"><i class="fas fa-bed"></i> One Station Hotel Kumamoto</div>
+            <div class="details">再次入住，方便隔天集合。</div>
+        </div>
+
+        <div class="card">
+            <span class="time">15:00 - 18:00</span>
+            <div class="activity-title"><i class="fas fa-shopping-bag"></i> AMU Plaza 購物</div>
+            <div class="details">就在飯店旁，超市買伴手禮、草莓。</div>
+        </div>
+    </div>
+
+    <div id="day6" class="day-content">
+        <div class="card">
+            <span class="time">07:45 集合</span>
+            <div class="activity-title"><i class="fas fa-bus"></i> 宮崎/阿蘇 一日遊</div>
+            <div class="details">集合點：熊本車站西口 (新幹線口)</div>
+        </div>
+
+        <div class="card">
+            <span class="time">10:20 - 11:10</span>
+            <div class="activity-title"><i class="fas fa-train"></i> 高千穗小火車 / 神社</div>
+            <div class="details">視運行狀況搭乘小火車或參拜神社。</div>
+        </div>
+
+        <div class="card">
+            <span class="time">11:10 - 12:50</span>
+            <div class="activity-title"><i class="fas fa-water"></i> 高千穗峽 & 午餐</div>
+            <div class="details">欣賞真名井瀑布，自由午餐。</div>
+        </div>
+
+        <div class="card">
+            <span class="time">14:20 - 16:00</span>
+            <div class="activity-title"><i class="fas fa-volcano"></i> 阿蘇火山 & 草千里</div>
+            <div class="details">觀看火山口(視管制)及草千里絕景。</div>
+        </div>
+
+        <div class="card food">
+            <span class="time">18:00</span>
+            <div class="activity-title"><i class="fas fa-utensils"></i> 晚餐：天外天拉麵</div>
+            <div class="details">熊本車站內，濃郁蒜味系拉麵。</div>
+        </div>
+    </div>
+
+    <div id="day7" class="day-content">
+        <div class="card transport">
+            <span class="time">09:00 - 10:00</span>
+            <div class="activity-title"><i class="fas fa-bus"></i> 機場巴士</div>
+            <div class="details">熊本站 ➔ 熊本機場</div>
+            <div class="price-tag">¥1,200</div>
+        </div>
+
+        <div class="card transport">
+            <span class="time">11:45 - 13:25</span>
+            <div class="activity-title"><i class="fas fa-plane"></i> 星宇航空 JB847</div>
+            <div class="details">熊本 KMJ ➔ 台北 TPE</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="summary-btn" onclick="toggleModal()">
+    <i class="fas fa-wallet fa-lg"></i>
+</div>
+
+<div id="costModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="toggleModal()">&times;</span>
+        <h2><i class="fas fa-coins"></i> 交通預算估計</h2>
+        <p style="color: #666; font-size: 0.9rem;">(每人 / 日圓)</p>
+        <hr>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <span>機場往返 (2趟)</span>
+            <b>¥2,400</b>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <span>熊本-鹿兒島新幹線</span>
+            <b>¥5,600</b>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <span>鹿兒島-霧島 JR特急</span>
+            <b>¥2,500</b>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <span>霧島-熊本 JR+新幹線</span>
+            <b>¥6,300</b>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <span>市區短程 (市電/計程車分攤)</span>
+            <b>~¥3,500</b>
+        </div>
+        <hr>
+        <div style="display: flex; justify-content: space-between; font-size: 1.2rem; color: var(--accent);">
+            <span>總計約</span>
+            <b>¥20,300</b>
+        </div>
+        <p style="font-size: 0.8rem; color: #999; margin-top: 10px;">*不含餐費與購物，僅供參考。</p>
+        <p style="font-size: 0.8rem; font-weight: bold;">結論：不需購買 JR Pass。</p>
+    </div>
+</div>
+
+<script>
+    function openDay(dayId) {
+        // Hide all days
+        var contents = document.getElementsByClassName('day-content');
+        for (var i = 0; i < contents.length; i++) {
+            contents[i].classList.remove('active');
+        }
+        
+        // Remove active class from buttons
+        var btns = document.getElementsByClassName('nav-btn');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].classList.remove('active');
+        }
+
+        // Show selected day
+        document.getElementById(dayId).classList.add('active');
+        
+        // Highlight button (Need to find the specific button, simple way via event)
+        event.currentTarget.classList.add('active');
+
+        // Scroll to top
+        window.scrollTo(0, 0);
+    }
+
+    function toggleModal() {
+        var modal = document.getElementById("costModal");
+        if (modal.style.display === "flex") {
+            modal.style.display = "none";
+        } else {
+            modal.style.display = "flex";
+        }
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        var modal = document.getElementById("costModal");
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
